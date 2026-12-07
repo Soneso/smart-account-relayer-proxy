@@ -1,0 +1,22 @@
+{
+  "name": "smart-account-relayer-proxy",
+  "version": "1.0.0",
+  "description": "Relayer proxy of stellar/smart-account-kit v0.11.0, changed by Soneso: delegated signer auth entries and the Soneso testnet configuration",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@openzeppelin/relayer-plugin-channels": "0.21.1",
+    "@stellar/stellar-sdk": "17.4.0",
+    "hono": "4.13.16"
+  },
+  "devDependencies": {
+    "typescript": "6.0.2",
+    "vitest": "5.0.5",
+    "wrangler": "4.130.0"
+  }
+}

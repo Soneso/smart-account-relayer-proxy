@@ -1,0 +1,25 @@
+# Soneso changed this file: token allowlist and fee ceilings as in wrangler.toml.
+# Smart Account Relayer Proxy local overrides
+# Copy to .dev.vars only if you want to override the defaults from wrangler.toml
+# during `wrangler dev`.
+
+NETWORK="testnet"
+RELAYER_BASE_URL="https://channels.openzeppelin.com/testnet"
+STELLAR_RPC_URL="https://soroban-testnet.stellar.org"
+ALLOWED_ORIGINS="http://localhost:5173"
+ALLOWED_DEPLOYER_ADDRESSES="GAAH4OT36RRCCAGKARGPN2HLHT2NOBVFHO4GUHA6CF7UKQ4MMV24WQ4N"
+# Account builds a sponsored wallet call may run: stellar-accounts v0.8.0, v0.7.3,
+# and stellar-contracts@1e513890.
+ALLOWED_ACCOUNT_WASM_HASHES="c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1,203e2970d9fed24fb5fca2e0aeebb3c1e4648b76dd6601567178e6474c9fec6f,1b5f4534a76322da2ad7c745f6900857a6802b0ca79850c35a03561df997785a"
+# Account builds a sponsored deployment may install. Empty falls back to
+# ALLOWED_ACCOUNT_WASM_HASHES.
+ALLOWED_DEPLOY_WASM_HASHES="c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1"
+ALLOWED_WALLET_CONTRACT_IDS=""
+# DEMO token of the KMP demo (CCKS) and of the iOS and Flutter demos (CCUX).
+ALLOWED_TOKEN_CONTRACT_IDS="CCKSQZAFOL6ALXMFYXVUN3XRWISPWL35BWNK3EJ3NBPOPW23VQDGVVGY,CCUX7JEJBAUCTFWXY5LQ4FOVIXF2ZWBTPXXZQN5CTGMJ7A2LUHYU22MY"
+ALLOWED_WALLET_FUNCTIONS="execute,upgrade,add_policy,remove_policy,add_signer,remove_signer,add_context_rule,remove_context_rule,batch_add_signer,update_context_rule_name,update_context_rule_valid_until"
+MAX_RESOURCE_FEE_STROOPS="50000000"
+MAX_TOTAL_FEE_STROOPS="51000000"
+RATE_LIMIT_WINDOW_SECONDS="60"
+RATE_LIMIT_PER_IP="10"
+RATE_LIMIT_GLOBAL="100"

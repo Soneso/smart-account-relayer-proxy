@@ -1,0 +1,21 @@
+Smart account relayer proxy
+Copyright 2025 Tyler van der Hoeven
+
+This product is the relayer-proxy of the Stellar smart account kit at tag
+v0.11.0 (https://github.com/stellar/smart-account-kit), licensed under the
+Apache License 2.0. Soneso changed these files:
+
+- src/index.ts: transfers and wallet invocations accept auth entries of G... accounts rooted at the wallet's __check_auth, for the wallet's Delegated(G...) signers; on chain, the Soroban host verifies only the entries that the wallet consumes.
+- src/index.test.ts: tests for the auth entries of delegated signers.
+- wrangler.toml: Worker name smart-account-relayer-proxy-next and the KV namespace ID of the Soneso deployment.
+- wrangler.toml: ALLOWED_ORIGINS adds the local web origins of the Soneso demos.
+- wrangler.toml: ALLOWED_TOKEN_CONTRACT_IDS lists the two DEMO token contracts of the Soneso demos.
+- wrangler.toml: MAX_RESOURCE_FEE_STROOPS is 50000000 and MAX_TOTAL_FEE_STROOPS is 51000000, up from 1000000 and 1100000.
+- wrangler.toml: no [limits] block, because cpu_ms needs the Workers Paid plan.
+- wrangler.toml: shorter comments.
+- .dev.vars.example: token allowlist and fee ceilings as in wrangler.toml.
+- package.json: exact dependency versions, vitest 5.0.5, packageManager pnpm@10.33.0, and a description.
+- pnpm-lock.yaml, pnpm-workspace.yaml: lockfile and build allowlist for an install outside the kit's workspace.
+- .gitignore: ignores node_modules, .wrangler, and .dev.vars.
+- README.md: rewritten for this repository.
+- .github/workflows/ci.yml: runs the tests and the type check.
