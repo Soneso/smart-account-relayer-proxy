@@ -6,7 +6,8 @@ v0.11.0 (https://github.com/stellar/smart-account-kit), licensed under the
 Apache License 2.0. Soneso changed these files:
 
 - src/index.ts: transfers and wallet invocations accept auth entries of G... accounts rooted at the wallet's __check_auth, for the wallet's Delegated(G...) signers; on chain, the Soroban host verifies only the entries that the wallet consumes.
-- src/index.test.ts: tests for the auth entries of delegated signers.
+- src/index.ts: a wallet's approve on an allowed token gets the checks of a transfer and is sponsored.
+- src/index.test.ts: tests for the auth entries of delegated signers and for approvals.
 - wrangler.toml: Worker name smart-account-relayer-proxy-next and the KV namespace ID of the Soneso deployment.
 - wrangler.toml: ALLOWED_ORIGINS adds the local web origins of the Soneso demos.
 - wrangler.toml: ALLOWED_TOKEN_CONTRACT_IDS lists the two DEMO token contracts of the Soneso demos.

@@ -733,26 +733,37 @@ async function validateWalletInvocation(
   }
 }
 
-async function validateDirectTokenTransfer(
+async function validateDirectTokenInvocation(
   env: Env,
   invoke: xdr.InvokeContractArgs,
-  auth: xdr.SorobanAuthorizationEntry[]
+  auth: xdr.SorobanAuthorizationEntry[],
+  functionName: "transfer" | "approve"
 ): Promise<void> {
-  // A transfer function name and wallet authorization do not prove a token target.
+  // A function name and wallet authorization do not prove a token target.
   // Sponsor only Stellar Asset Contracts or explicitly approved custom tokens.
+  const operation = functionName === "transfer" ? "Transfer" : "Approve";
+  // SEP-41: transfer(from, to, amount) and
+  // approve(from, spender, amount, expiration_ledger).
+  const argumentCount = functionName === "transfer" ? 3 : 4;
   const args = invoke.args;
-  if (args.length !== 3 || args[0].type !== "scvAddress") {
-    throw new RequestError("Token transfer has an invalid argument shape", 403);
+  if (args.length !== argumentCount || args[0].type !== "scvAddress") {
+    throw new RequestError(
+      `Token ${functionName} has an invalid argument shape`,
+      403
+    );
   }
-  // A sponsored transfer must come from a wallet contract. A `G…` source
+  // A sponsored token invocation must come from a wallet contract. A `G…` source
   // otherwise reaches walletContractIsAllowed and gives a retryable 503.
   const from = contractIdOf(
     args[0].address,
-    "Token transfer source must be a contract"
+    `Token ${functionName} source must be a contract`
   );
   const walletEntries = walletAuthEntries(auth, from);
   if (walletEntries.length !== 1) {
-    throw new RequestError("Transfer must contain exactly one wallet auth entry", 403);
+    throw new RequestError(
+      `${operation} must contain exactly one wallet auth entry`,
+      403
+    );
   }
   for (const entry of walletEntries) {
     const wallet = authCredentialAddress(entry);
@@ -766,14 +777,14 @@ async function validateDirectTokenTransfer(
       !bytesEqual(rootFn.contractFn.toXdr(), invoke.toXdr())
     ) {
       throw new RequestError(
-        "Transfer auth does not exactly match func and wallet",
+        `${operation} auth does not exactly match func and wallet`,
         403
       );
     }
   }
   const token = contractIdOf(
     invoke.contractAddress,
-    "Token transfer target must be a contract"
+    `Token ${functionName} target must be a contract`
   );
   if (!(await tokenContractIsAllowed(env, token))) {
     throw new RequestError("Token contract is not allowed", 403);
@@ -828,8 +839,14 @@ async function validateFuncSubmission(
     }
   } else if (func.type === "hostFunctionTypeInvokeContract") {
     const invoke = func.invokeContract;
-    if (invoke.functionName.toString() === "transfer") {
-      await validateDirectTokenTransfer(env, invoke, auth);
+    const functionName = invoke.functionName.toString();
+    if (functionName === "transfer" || functionName === "approve") {
+      await validateDirectTokenInvocation(
+        env,
+        invoke,
+        auth,
+        functionName
+      );
     } else {
       await validateWalletInvocation(env, invoke, auth);
     }

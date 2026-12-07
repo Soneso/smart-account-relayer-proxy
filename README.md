@@ -23,7 +23,7 @@ The configuration in `wrangler.toml` sets these limits:
 - Wallets: any contract that runs one of three account builds, stellar-accounts v0.8.0 (`c514d35e…`), v0.7.3 (`203e2970…`), or stellar-contracts at commit `1e513890` (`1b5f4534…`).
 - Deployments: new wallets of stellar-accounts v0.8.0 only, through the shared deployer `GAAH4OT36RRCCAGKARGPN2HLHT2NOBVFHO4GUHA6CF7UKQ4MMV24WQ4N` or a source-signed dedicated deployer.
 - Wallet functions: `execute`, `upgrade`, `add_policy`, `remove_policy`, `add_signer`, `remove_signer`, `add_context_rule`, `remove_context_rule`, `batch_add_signer`, `update_context_rule_name`, and `update_context_rule_valid_until`.
-- Token transfers: Stellar Asset Contracts and two DEMO token contracts, `CCKSQZAFOL6ALXMFYXVUN3XRWISPWL35BWNK3EJ3NBPOPW23VQDGVVGY` and `CCUX7JEJBAUCTFWXY5LQ4FOVIXF2ZWBTPXXZQN5CTGMJ7A2LUHYU22MY`.
+- Token transfers and approvals: Stellar Asset Contracts and two DEMO token contracts, `CCKSQZAFOL6ALXMFYXVUN3XRWISPWL35BWNK3EJ3NBPOPW23VQDGVVGY` and `CCUX7JEJBAUCTFWXY5LQ4FOVIXF2ZWBTPXXZQN5CTGMJ7A2LUHYU22MY`.
 - Fees: the simulated resource fee of every submission is at most 50,000,000 stroops (5 XLM). A signed `xdr` submission also has a total fee of at most 51,000,000 stroops (5.1 XLM).
 - Rate limits: 10 submissions per client IP and 100 submissions in total in each 60-second window. A submission over a limit gets HTTP 429 with a `Retry-After` header.
 - Browser origins: `https://smart-account-kit.pages.dev`, `http://localhost:9003`, `http://localhost:5173`, and `http://127.0.0.1:5173`. Requests without an `Origin` header, such as those from mobile and desktop apps, pass the origin check.
@@ -34,7 +34,8 @@ If a channel account is missing after a testnet reset, the proxy funds it throug
 
 ## Differences from the kit's proxy
 
-- Delegated signers: transfers and wallet invocations may carry auth entries of `G…` accounts rooted at the wallet's `__check_auth`, within the limit of 8 entries. The proxy checks only this shape, not whether an account is one of the wallet's `Delegated(G…)` signers. On chain, the Soroban host verifies only the entries that the wallet consumes. The kit's proxy refuses such entries.
+- Token approvals: the proxy sponsors a wallet's `approve` on an allowed token with the checks of a transfer. The kit's proxy refuses it.
+- Delegated signers: transfers, approvals, and wallet invocations may carry auth entries of `G…` accounts rooted at the wallet's `__check_auth`, within the limit of 8 entries. The proxy checks only this shape, not whether an account is one of the wallet's `Delegated(G…)` signers. On chain, the Soroban host verifies only the entries that the wallet consumes. The kit's proxy refuses such entries.
 - Fee ceilings: the resource fee ceiling for every submission is 5 XLM, where the kit's is 0.1 XLM. The total fee ceiling for signed `xdr` submissions is 5.1 XLM, where the kit's is 0.11 XLM. Creating a context rule with several signers needed a resource fee of 1.76 XLM on testnet.
 
 ## API endpoints
@@ -55,7 +56,7 @@ Body: { "func": "base64-encoded-func", "auth": ["base64-auth-entry", ...] }
 Body: { "xdr": "base64-signed-transaction-envelope" }
 ```
 
-A `func` submission holds an allowlisted wallet invocation or an allowlisted direct token transfer, with at most 8 auth entries.
+A `func` submission holds an allowlisted wallet invocation or an allowlisted direct token transfer or approval, with at most 8 auth entries.
 Wallet auth entries need V1 or V2 address credentials.
 Beside the wallet's own entries, both kinds may carry entries of `G…` accounts in any order.
 The proxy does not check signer membership or duplicates. On chain, the Soroban host verifies only the entries that the wallet consumes.
@@ -66,13 +67,13 @@ A deployment must contain one External WebAuthn signer and a credential-derived 
 Its verifier and every policy-map key must be contract addresses.
 The proxy does not check the policy values.
 
-A direct token transfer requires exactly one V1 or V2 address authorization entry from an allowlisted wallet.
+A direct token transfer or approval requires exactly one V1 or V2 address authorization entry from an allowlisted wallet.
 Entries of `G…` accounts rooted at the wallet's `__check_auth` may accompany it.
-The transfer's `from` address must be a contract, and the wallet must match it.
-The wallet entry's authorization root must match the complete transfer call and contain no sub-invocations.
+Its `from` address must be a contract, and the wallet must match it.
+The wallet entry's authorization root must match the complete call and contain no sub-invocations.
 The target must be a Stellar Asset Contract or a custom token in the token allowlist.
 To confirm the Stellar Asset Contract executable, the proxy reads the contract instance through RPC.
-It rejects the transfer if this check fails or RPC returns an error.
+It rejects the call if this check fails or RPC returns an error.
 
 A signed `xdr` submission holds one source-signed dedicated-deployer `createContractV2` operation.
 Its source must equal its preimage deployer, and the shared deployer cannot be the source.

@@ -410,6 +410,30 @@ function transferSubmission(
   });
 }
 
+function approveSubmission(
+  opts: {
+    token?: string;
+    wallet?: string;
+    credential?: string;
+    args?: xdr.ScVal[];
+    subInvocationContract?: string;
+  } = {}
+) {
+  const wallet = opts.wallet ?? WALLET;
+  return walletSubmission({
+    contract: opts.token ?? TOKEN,
+    functionName: "approve",
+    credential: opts.credential ?? wallet,
+    subInvocationContract: opts.subInvocationContract,
+    args: opts.args ?? [
+      xdr.ScVal.scvAddress(Address.fromString(wallet).toScAddress()),
+      xdr.ScVal.scvAddress(Address.fromString(DEPLOYER).toScAddress()),
+      nativeToScVal(1_000_000n, { type: "i128" }),
+      xdr.ScVal.scvU32(100),
+    ],
+  });
+}
+
 /** The address of a `G…` account whose key bytes all equal `seed`. */
 function accountAddress(seed: number): xdr.ScAddress {
   return Address.account(new Uint8Array(32).fill(seed)).toScAddress();
@@ -945,6 +969,122 @@ describe("wallet invocation validation", () => {
     );
   });
 
+  it.each(["Stellar Asset Contract", "allowlisted custom token"])(
+    "accepts a direct wallet-authorized approve on %s",
+    async (tokenType) => {
+      const customToken = tokenType === "allowlisted custom token";
+      const body = approveSubmission({ token: customToken ? OTHER_WALLET : TOKEN });
+      const res = await post(
+        body,
+        makeEnv({ allowedTokens: customToken ? OTHER_WALLET : undefined })
+      );
+      expect(res.status).toBe(200);
+      await expect(res.json()).resolves.toEqual({
+        success: true,
+        data: { transactionId: "tx1", hash: "hash1", status: "confirmed" },
+      });
+      expect(submitSorobanTransaction).toHaveBeenCalledWith(body);
+      if (customToken) {
+        expect(RpcServer.prototype.getLedgerEntries).not.toHaveBeenCalled();
+      } else {
+        expect(RpcServer.prototype.getLedgerEntries).toHaveBeenCalledWith(
+          new Contract(TOKEN).getFootprint()
+        );
+      }
+    }
+  );
+
+  it.each(["three arguments", "five arguments", "non-address source"])(
+    "rejects an approve with %s",
+    async (shape) => {
+      const func = xdr.HostFunction.fromXdr(approveSubmission().func, "base64");
+      if (func.type !== "hostFunctionTypeInvokeContract") {
+        throw new Error(`Unexpected host function: ${func.type}`);
+      }
+      const args = [...func.invokeContract.args];
+      if (shape === "three arguments") args.pop();
+      else if (shape === "five arguments") args.push(xdr.ScVal.scvVoid());
+      else args[0] = xdr.ScVal.scvVoid();
+      await expectRejected(
+        approveSubmission({ args }),
+        "Token approve has an invalid argument shape"
+      );
+    }
+  );
+
+  it("rejects an approve from an account", async () => {
+    await expectRejected(
+      approveSubmission({ wallet: DEPLOYER }),
+      "Token approve source must be a contract"
+    );
+    expect(RpcServer.prototype.getLedgerEntries).not.toHaveBeenCalled();
+  });
+
+  it("rejects an approve with two wallet auth entries", async () => {
+    const body = approveSubmission();
+    body.auth.push(body.auth[0]);
+    await expectRejected(body, "Approve must contain exactly one wallet auth entry");
+  });
+
+  it("rejects an approve whose auth root amount differs from func", async () => {
+    const body = approveSubmission();
+    const func = xdr.HostFunction.fromXdr(body.func, "base64");
+    if (func.type !== "hostFunctionTypeInvokeContract") {
+      throw new Error(`Unexpected host function: ${func.type}`);
+    }
+    const args = [...func.invokeContract.args];
+    args[2] = nativeToScVal(2_000_000n, { type: "i128" });
+    body.auth = approveSubmission({ args }).auth;
+    await expectRejected(body, "Approve auth does not exactly match func and wallet");
+  });
+
+  it("rejects an approve whose credential differs from its source", async () => {
+    await expectRejected(
+      approveSubmission({ credential: OTHER_WALLET }),
+      "Approve auth does not exactly match func and wallet",
+      { allowedWallets: `${WALLET},${OTHER_WALLET}` }
+    );
+  });
+
+  it("rejects an approve with a sub-invocation", async () => {
+    await expectRejected(
+      approveSubmission({ subInvocationContract: WALLET }),
+      "Approve auth does not exactly match func and wallet"
+    );
+  });
+
+  it("rejects an approve to a non-SAC contract outside the token allowlist", async () => {
+    vi.mocked(RpcServer.prototype.getLedgerEntries).mockResolvedValueOnce(
+      contractInstance(
+        TOKEN,
+        xdr.ContractExecutable.contractExecutableWasm(hexBytes(WASM_HASH))
+      )
+    );
+    await expectRejected(approveSubmission(), "Token contract is not allowed");
+    expect(RpcServer.prototype.simulateTransaction).not.toHaveBeenCalled();
+  });
+
+  it("requires an allowlisted wallet for a direct token approve", async () => {
+    await expectRejected(
+      approveSubmission({ wallet: OTHER_WALLET }),
+      "Approve auth does not exactly match func and wallet",
+      { allowedHashes: "" }
+    );
+  });
+
+  it("rejects an approve when token verification RPC fails", async () => {
+    vi.mocked(RpcServer.prototype.getLedgerEntries).mockRejectedValueOnce(
+      new Error("RPC unavailable")
+    );
+    await expectRejected(
+      approveSubmission(),
+      "Could not verify token contract",
+      {},
+      503
+    );
+    expect(RpcServer.prototype.simulateTransaction).not.toHaveBeenCalled();
+  });
+
   it("rejects a non-allowlisted wallet contract", async () => {
     await expectRejected(
       walletSubmission({ contract: OTHER_WALLET, credential: OTHER_WALLET }),
@@ -1082,6 +1222,14 @@ describe("wallet invocation validation", () => {
     expect(RpcServer.prototype.getLedgerEntries).not.toHaveBeenCalled();
   });
 
+  it("rejects an approve whose target is an account, not a contract", async () => {
+    await expectRejected(
+      approveSubmission({ token: DEPLOYER }),
+      "Token approve target must be a contract"
+    );
+    expect(RpcServer.prototype.getLedgerEntries).not.toHaveBeenCalled();
+  });
+
   it("rejects a transfer when the token instance is missing", async () => {
     vi.mocked(RpcServer.prototype.getLedgerEntries).mockResolvedValueOnce({
       latestLedger: 100,
@@ -1188,6 +1336,12 @@ describe("wallet invocation validation", () => {
       () => transferSubmission(),
       "Transfer must contain exactly one wallet auth entry",
       "Transfer must contain exactly one wallet auth entry",
+    ],
+    [
+      "a direct token approve",
+      () => approveSubmission(),
+      "Approve must contain exactly one wallet auth entry",
+      "Approve must contain exactly one wallet auth entry",
     ],
     [
       "a wallet invocation",
