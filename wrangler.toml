@@ -1,4 +1,4 @@
-# Soneso changed this file: Worker name, KV namespace, origins, token allowlist, fee ceilings, no [limits] block.
+# Soneso changed this file: Worker name, KV namespace, origins, token allowlist, deployer allowlist, fee ceilings, no [limits] block.
 name = "smart-account-relayer-proxy-next"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
@@ -22,7 +22,9 @@ RELAYER_BASE_URL = "https://channels.openzeppelin.com/testnet"
 STELLAR_RPC_URL = "https://soroban-testnet.stellar.org"
 # Kit demo, KMP web demo (9003), Flutter web demo (5173). Native apps send no Origin.
 ALLOWED_ORIGINS = "https://smart-account-kit.pages.dev,http://localhost:9003,http://localhost:5173,http://127.0.0.1:5173"
-ALLOWED_DEPLOYER_ADDRESSES = "GAAH4OT36RRCCAGKARGPN2HLHT2NOBVFHO4GUHA6CF7UKQ4MMV24WQ4N"
+# Shared default deployer, and the SDK live-test deployer (seed: SHA-256 of
+# "soneso-smart-account-deployer-signer-test").
+ALLOWED_DEPLOYER_ADDRESSES = "GAAH4OT36RRCCAGKARGPN2HLHT2NOBVFHO4GUHA6CF7UKQ4MMV24WQ4N,GDQPJLYUUOATPPYMSLTSTVVW4N3XV73CDY3YH4EPFC34I5EISQYWT5PS"
 # stellar-accounts v0.8.0 (c514d35e), v0.7.3 (203e2970), stellar-contracts@1e513890 (1b5f4534).
 ALLOWED_ACCOUNT_WASM_HASHES = "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1,203e2970d9fed24fb5fca2e0aeebb3c1e4648b76dd6601567178e6474c9fec6f,1b5f4534a76322da2ad7c745f6900857a6802b0ca79850c35a03561df997785a"
 ALLOWED_DEPLOY_WASM_HASHES = "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1"

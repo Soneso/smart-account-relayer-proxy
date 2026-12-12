@@ -21,7 +21,7 @@ The configuration in `wrangler.toml` sets these limits:
 
 - Network: Stellar testnet only.
 - Wallets: any contract that runs one of three account builds, stellar-accounts v0.8.0 (`c514d35e…`), v0.7.3 (`203e2970…`), or stellar-contracts at commit `1e513890` (`1b5f4534…`).
-- Deployments: new wallets of stellar-accounts v0.8.0 only, through the shared deployer `GAAH4OT36RRCCAGKARGPN2HLHT2NOBVFHO4GUHA6CF7UKQ4MMV24WQ4N` or a source-signed dedicated deployer.
+- Deployments: new wallets of stellar-accounts v0.8.0 only, through an allowed deployer (the shared deployer `GAAH4OT36RRCCAGKARGPN2HLHT2NOBVFHO4GUHA6CF7UKQ4MMV24WQ4N` and the SDK live-test deployer `GDQPJLYUUOATPPYMSLTSTVVW4N3XV73CDY3YH4EPFC34I5EISQYWT5PS`) or a source-signed dedicated deployer.
 - Wallet functions: `execute`, `upgrade`, `add_policy`, `remove_policy`, `add_signer`, `remove_signer`, `add_context_rule`, `remove_context_rule`, `batch_add_signer`, `update_context_rule_name`, and `update_context_rule_valid_until`.
 - Token transfers and approvals: Stellar Asset Contracts and two DEMO token contracts, `CCKSQZAFOL6ALXMFYXVUN3XRWISPWL35BWNK3EJ3NBPOPW23VQDGVVGY` and `CCUX7JEJBAUCTFWXY5LQ4FOVIXF2ZWBTPXXZQN5CTGMJ7A2LUHYU22MY`.
 - Fees: the simulated resource fee of every submission is at most 50,000,000 stroops (5 XLM). A signed `xdr` submission also has a total fee of at most 51,000,000 stroops (5.1 XLM).
