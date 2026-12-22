@@ -24,7 +24,7 @@ The configuration in `wrangler.toml` sets these limits:
 - Deployments: new wallets of stellar-accounts v0.8.0 only, through an allowed deployer (the shared deployer `GAAH4OT36RRCCAGKARGPN2HLHT2NOBVFHO4GUHA6CF7UKQ4MMV24WQ4N` and the SDK live-test deployer `GDQPJLYUUOATPPYMSLTSTVVW4N3XV73CDY3YH4EPFC34I5EISQYWT5PS`) or a source-signed dedicated deployer.
 - Wallet functions: `execute`, `upgrade`, `add_policy`, `remove_policy`, `add_signer`, `remove_signer`, `add_context_rule`, `remove_context_rule`, `batch_add_signer`, `update_context_rule_name`, and `update_context_rule_valid_until`.
 - Token transfers and approvals: Stellar Asset Contracts and two DEMO token contracts, `CCKSQZAFOL6ALXMFYXVUN3XRWISPWL35BWNK3EJ3NBPOPW23VQDGVVGY` and `CCUX7JEJBAUCTFWXY5LQ4FOVIXF2ZWBTPXXZQN5CTGMJ7A2LUHYU22MY`.
-- Fees: the simulated resource fee of every submission is at most 50,000,000 stroops (5 XLM). A signed `xdr` submission also has a total fee of at most 51,000,000 stroops (5.1 XLM).
+- Fees: the simulated resource fee of every submission is at most 1,000,000,000 stroops (100 XLM). A signed `xdr` submission also has a total fee of at most 1,010,000,000 stroops (101 XLM). These limits are for testnet, where XLM has no value. They also apply when `NETWORK` is `mainnet`, so set lower limits there.
 - Rate limits: 10 submissions per client IP and 100 submissions in total in each 60-second window. A submission over a limit gets HTTP 429 with a `Retry-After` header.
 - Browser origins: `https://smart-account-kit.pages.dev`, `http://localhost:9003`, `http://localhost:5173`, and `http://127.0.0.1:5173`. Requests without an `Origin` header, such as those from mobile and desktop apps, pass the origin check.
 
@@ -36,7 +36,7 @@ If a channel account is missing after a testnet reset, the proxy funds it throug
 
 - Token approvals: the proxy sponsors a wallet's `approve` on an allowed token with the checks of a transfer. The kit's proxy refuses it.
 - Delegated signers: transfers, approvals, and wallet invocations may carry auth entries of `G…` accounts rooted at the wallet's `__check_auth`, within the limit of 8 entries. The proxy checks only this shape, not whether an account is one of the wallet's `Delegated(G…)` signers. On chain, the Soroban host verifies only the entries that the wallet consumes. The kit's proxy refuses such entries.
-- Fee ceilings: the resource fee ceiling for every submission is 5 XLM, where the kit's is 0.1 XLM. The total fee ceiling for signed `xdr` submissions is 5.1 XLM, where the kit's is 0.11 XLM. Creating a context rule with several signers needed a resource fee of 1.76 XLM on testnet.
+- Fee ceilings: the resource fee ceiling for every submission is 100 XLM, where the kit's is 0.1 XLM. The total fee ceiling for signed `xdr` submissions is 101 XLM, where the kit's is 0.11 XLM. On testnet in December 2026, creating a wallet cost about 10 XLM and the first use of a context rule cost 69 XLM.
 
 ## API endpoints
 

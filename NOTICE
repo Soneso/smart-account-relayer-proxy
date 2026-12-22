@@ -11,7 +11,7 @@ Apache License 2.0. Soneso changed these files:
 - wrangler.toml: Worker name smart-account-relayer-proxy-next and the KV namespace ID of the Soneso deployment.
 - wrangler.toml: ALLOWED_ORIGINS adds the local web origins of the Soneso demos.
 - wrangler.toml: ALLOWED_TOKEN_CONTRACT_IDS lists the two DEMO token contracts of the Soneso demos.
-- wrangler.toml: MAX_RESOURCE_FEE_STROOPS is 50000000 and MAX_TOTAL_FEE_STROOPS is 51000000, up from 1000000 and 1100000.
+- wrangler.toml: MAX_RESOURCE_FEE_STROOPS is 1000000000 and MAX_TOTAL_FEE_STROOPS is 1010000000, up from 1000000 and 1100000.
 - wrangler.toml: no [limits] block, because cpu_ms needs the Workers Paid plan.
 - wrangler.toml: shorter comments.
 - .dev.vars.example: token allowlist and fee ceilings as in wrangler.toml.
